@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="巡检记录详情"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:layout_marginBottom="16dp"
+            android:textColor="@color/primary" />
+
+        <!-- 基本信息 -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="基本信息"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="4dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="管廊分区: "
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/sectionTextView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="分区"
+                android:textSize="16sp"
+                android:textColor="@color/primary" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="4dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="巡检时间: "
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/dateTextView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="时间"
+                android:textSize="16sp"
+                android:textColor="@color/primary" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="巡检员: "
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/inspectorTextView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="巡检员"
+                android:textSize="16sp"
+                android:textColor="@color/primary" />
+        </LinearLayout>
+
+        <!-- 巡检状态 -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="巡检状态"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/structureTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="结构状态: 正常"
+            android:textSize="16sp"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:id="@+id/equipmentTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="设备状态: 正常"
+            android:textSize="16sp"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:id="@+id/pipelineTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="管线状态: 正常"
+            android:textSize="16sp"
+            android:layout_marginBottom="16dp" />
+
+        <!-- 环境参数 -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="环境参数"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/temperatureTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="温度: 25°C"
+            android:textSize="16sp"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:id="@+id/humidityTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="湿度: 60%"
+            android:textSize="16sp"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:id="@+id/gasTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="有害气体: 未检测"
+            android:textSize="16sp"
+            android:layout_marginBottom="16dp" />
+
+        <!-- 异常描述 -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="异常描述"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/descriptionTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="无异常"
+            android:textSize="16sp"
+            android:layout_marginBottom="8dp"
+            android:textColor="@color/primary" />
+
+        <TextView
+            android:id="@+id/severityTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="严重程度: 正常"
+            android:textSize="16sp"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:id="@+id/photosTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="现场照片: 5张"
+            android:textSize="16sp"
+            android:layout_marginBottom="16dp" />
+
+        <!-- 备注 -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="备注"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/noteTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="无备注"
+            android:textSize="16sp"
+            android:layout_marginBottom="24dp" />
+
+        <!-- 操作按钮 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/editButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="编辑"
+                android:layout_marginEnd="8dp"
+                style="@style/ButtonStyle" />
+
+            <Button
+                android:id="@+id/exportButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="导出"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                style="@style/ButtonStyle" />
+
+            <Button
+                android:id="@+id/deleteButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="删除"
+                android:layout_marginStart="8dp"
+                style="@style/ButtonStyleSecondary" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>
