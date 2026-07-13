@@ -170,11 +170,12 @@ class ExportManager(private val context: Context) {
 
     private fun readPhotoBytes(path: String): ByteArray? {
         return try {
-            val file = File(path)
+            val clean = if (path.startsWith("file://")) path.removePrefix("file://") else path
+            val file = File(clean)
             if (file.exists()) {
                 file.readBytes()
             } else {
-                val uri = Uri.parse(path)
+                val uri = Uri.parse(clean)
                 if (uri.scheme == "content") {
                     context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
                 } else {
@@ -247,6 +248,9 @@ class ExportManager(private val context: Context) {
         // 把照片插进对应单元格（XSSF 绘图层，不依赖 AWT，不会像 autoSizeColumn 那样崩）
         if (maxPhotos > 0) {
             val drawing = sheet.createDrawingPatriarch()
+            // 每张缩略图固定约 96×72 像素（EMU = 像素 × 9525），确保稳定可见、不依赖单元格尺寸
+            val thumbW = 96 * 9525
+            val thumbH = 72 * 9525
             records.forEachIndexed { rowIndex, record ->
                 record.photos.forEachIndexed label@{ i, path ->
                     val bytes = readPhotoBytes(path) ?: return@label
@@ -255,11 +259,12 @@ class ExportManager(private val context: Context) {
                     val picIdx = workbook.addPicture(bytes, picType)
                     val col = dataColCount + i
                     val rowPos = rowIndex + 1
-                    // 锚点覆盖 1×1 单元格区域，图片随单元格缩放显示
-                    val anchor = drawing.createAnchor(0, 0, 0, 0, col, rowPos, col + 1, rowPos + 1)
+                    // 锚点落在当前单元格内：左上角(0,0)，右下角在单元格内 (thumbW, thumbH)，固定尺寸稳定可见
+                    val anchor = drawing.createAnchor(0, 0, thumbW, thumbH, col, rowPos, col, rowPos)
+                    anchor.anchorType = ClientAnchor.AnchorType.MOVE_AND_RESIZE
                     drawing.createPicture(anchor, picIdx)
-                    // 行高留出缩略图空间（约 60pt）
-                    sheet.getRow(rowPos)?.height = (60 * 20).toShort()
+                    // 行高留出缩略图空间（约 76pt）
+                    sheet.getRow(rowPos)?.height = (76 * 20).toShort()
                 }
             }
         }

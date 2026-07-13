@@ -70,7 +70,7 @@ class ExportActivity : AppCompatActivity() {
         exportPathEdit = findViewById(R.id.exportPathEdit)
         pickFolderButton = findViewById(R.id.pickFolderButton)
         includePhotosCheckbox = findViewById(R.id.includePhotosCheckbox)
-
+        includePhotosCheckbox.isChecked = true // 巡检导出默认带现场照片
         // 显示当前导出位置
         exportPathEdit.setText(exportManager.getExportLocationDescription())
         
@@ -142,10 +142,16 @@ class ExportActivity : AppCompatActivity() {
                 val endDateLong = dateFormat.parse(endDate)!!.time + 24L * 60 * 60 * 1000 - 1
 
                 // 查询数据（Room suspend 函数，自动在 IO 调度）
-                val records = if (section == "全部") {
+                val rawRecords = if (section == "全部") {
                     db.inspectionDao().getRecordsByDateRange(startDateLong, endDateLong)
                 } else {
                     db.inspectionDao().getRecordsBySection(section)
+                }
+                // 照片的权威来源是独立的 photos 表。导出前用它填充每条记录的 photos 字段，
+                // 避免 InspectionRecord.photos（JSON 列）缺失/为空时 Excel/PDF 完全没有图片。
+                val records = rawRecords.map { rec ->
+                    val paths = db.photoDao().getPhotosByInspection(rec.id).map { it.photoPath }
+                    if (paths.isEmpty()) rec else rec.copy(photos = paths)
                 }
 
                 // 没有数据就不要生成空文件，明确告诉用户
