@@ -15,25 +15,34 @@ interface InspectionDao {
     suspend fun updateRecord(record: InspectionRecord)
     
     @Query("SELECT * FROM inspections ORDER BY inspectionTime DESC")
-    fun getAllRecords(): Flow<List<InspectionRecord>>
+    suspend fun getAllRecords(): List<InspectionRecord>
     
     @Query("SELECT * FROM inspections WHERE id = :id")
     suspend fun getRecordById(id: Long): InspectionRecord?
     
     @Query("SELECT * FROM inspections WHERE userId = :userId ORDER BY inspectionTime DESC")
-    fun getRecordsByUser(userId: String): Flow<List<InspectionRecord>>
+    suspend fun getRecordsByUser(userId: String): List<InspectionRecord>
     
     @Query("SELECT * FROM inspections WHERE abnormalSeverity != 'NORMAL' ORDER BY inspectionTime DESC")
-    fun getAbnormalRecords(): Flow<List<InspectionRecord>>
+    suspend fun getAbnormalRecords(): List<InspectionRecord>
     
     @Query("SELECT * FROM inspections WHERE tunnelSection = :section ORDER BY inspectionTime DESC")
-    fun getRecordsBySection(section: String): Flow<List<InspectionRecord>>
+    suspend fun getRecordsBySection(section: String): List<InspectionRecord>
+
+    @Query("SELECT * FROM inspections WHERE taskId = :taskId ORDER BY inspectionTime DESC")
+    suspend fun getRecordsByTask(taskId: String): List<InspectionRecord>
+
+    @Query("SELECT COUNT(*) FROM inspections WHERE taskId = :taskId")
+    suspend fun getRecordCountByTask(taskId: String): Int
     
     @Query("SELECT * FROM inspections WHERE inspectionTime BETWEEN :startDate AND :endDate ORDER BY inspectionTime DESC")
-    fun getRecordsByDateRange(startDate: Long, endDate: Long): Flow<List<InspectionRecord>>
+    suspend fun getRecordsByDateRange(startDate: Long, endDate: Long): List<InspectionRecord>
     
     @Query("DELETE FROM inspections WHERE id = :id")
     suspend fun deleteRecord(id: Long)
+
+    @Query("DELETE FROM inspections")
+    suspend fun deleteAll()
     
     @Query("SELECT COUNT(*) FROM inspections WHERE status = 'COMPLETED'")
     suspend fun getCompletedCount(): Int
@@ -42,8 +51,8 @@ interface InspectionDao {
     suspend fun getAbnormalCount(): Int
     
     @Query("SELECT * FROM inspections WHERE status = 'DRAFT' ORDER BY inspectionTime DESC")
-    fun getDraftRecords(): Flow<List<InspectionRecord>>
+    suspend fun getDraftRecords(): List<InspectionRecord>
     
     @Query("SELECT * FROM inspections WHERE status = 'SUBMITTED' ORDER BY inspectionTime DESC")
-    fun getSubmittedRecords(): Flow<List<InspectionRecord>>
+    suspend fun getSubmittedRecords(): List<InspectionRecord>
 }

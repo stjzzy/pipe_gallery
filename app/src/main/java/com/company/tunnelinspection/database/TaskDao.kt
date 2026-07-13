@@ -1,10 +1,8 @@
 package com.company.tunnelinspection.database
 
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.Query
-import androidx.room.Update
+import androidx.room.*
 import kotlinx.coroutines.flow.Flow
+import java.util.Date
 
 @Dao
 interface TaskDao {
@@ -15,42 +13,45 @@ interface TaskDao {
     suspend fun updateTask(task: InspectionTask)
     
     @Query("SELECT * FROM tasks ORDER BY startDate DESC")
-    fun getAllTasks(): Flow<List<InspectionTask>>
+    suspend fun getAllTasks(): List<InspectionTask>
     
     @Query("SELECT * FROM tasks WHERE id = :id")
     suspend fun getTaskById(id: Long): InspectionTask?
     
     @Query("SELECT * FROM tasks WHERE assignedTo = :userId ORDER BY startDate DESC")
-    fun getTasksByUser(userId: String): Flow<List<InspectionTask>>
+    suspend fun getTasksByUser(userId: String): List<InspectionTask>
     
     @Query("SELECT * FROM tasks WHERE status = 'PENDING' ORDER BY startDate ASC")
-    fun getPendingTasks(): Flow<List<InspectionTask>>
+    suspend fun getPendingTasks(): List<InspectionTask>
     
     @Query("SELECT * FROM tasks WHERE status = 'IN_PROGRESS' ORDER BY startDate DESC")
-    fun getInProgressTasks(): Flow<List<InspectionTask>>
+    suspend fun getInProgressTasks(): List<InspectionTask>
     
     @Query("SELECT * FROM tasks WHERE status = 'COMPLETED' ORDER BY endDate DESC")
-    fun getCompletedTasks(): Flow<List<InspectionTask>>
+    suspend fun getCompletedTasks(): List<InspectionTask>
     
     @Query("SELECT * FROM tasks WHERE status = 'OVERDUE' ORDER BY startDate DESC")
-    fun getOverdueTasks(): Flow<List<InspectionTask>>
+    suspend fun getOverdueTasks(): List<InspectionTask>
     
     @Query("SELECT * FROM tasks WHERE inspectionType = :type ORDER BY startDate DESC")
-    fun getTasksByType(type: InspectionType): Flow<List<InspectionTask>>
+    suspend fun getTasksByType(type: InspectionType): List<InspectionTask>
     
     @Query("SELECT * FROM tasks WHERE priority = :priority ORDER BY startDate DESC")
-    fun getTasksByPriority(priority: Priority): Flow<List<InspectionTask>>
+    suspend fun getTasksByPriority(priority: Priority): List<InspectionTask>
     
     @Query("SELECT * FROM tasks WHERE tunnelSection = :section ORDER BY startDate DESC")
-    fun getTasksBySection(section: String): Flow<List<InspectionTask>>
+    suspend fun getTasksBySection(section: String): List<InspectionTask>
     
     @Query("DELETE FROM tasks WHERE id = :id")
     suspend fun deleteTask(id: Long)
+
+    @Query("DELETE FROM tasks")
+    suspend fun deleteAll()
     
     @Query("SELECT COUNT(*) FROM tasks WHERE status = 'COMPLETED'")
     suspend fun getCompletedTaskCount(): Int
     
-    @1Query("SELECT COUNT(*) FROM tasks WHERE status = 'OVERDUE'")
+    @Query("SELECT COUNT(*) FROM tasks WHERE status = 'OVERDUE'")
     suspend fun getOverdueTaskCount(): Int
     
     @Query("SELECT COUNT(*) FROM tasks WHERE assignedTo = :userId")
@@ -58,4 +59,7 @@ interface TaskDao {
     
     @Query("UPDATE tasks SET status = 'COMPLETED', endDate = :endDate WHERE id = :id")
     suspend fun completeTask(id: Long, endDate: Date)
+
+    @Query("UPDATE tasks SET status = 'IN_PROGRESS' WHERE id = :id AND status = 'PENDING'")
+    suspend fun markInProgress(id: Long)
 }

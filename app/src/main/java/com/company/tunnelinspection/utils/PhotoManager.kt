@@ -4,7 +4,7 @@ import android.content.Context
 import android.widget.Toast
 import java.io.File
 import java.text.SimpleDateFormat
-import java.util.Date
+import java.util.*
 
 class PhotoManager(private val context: Context) {
     
@@ -20,11 +20,11 @@ class PhotoManager(private val context: Context) {
         val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
         val storageDir = context.getExternalFilesDir(null)
         
-        if (!storageDir.exists()) {
-            storageDir.mkdirs()
+        if (storageDir?.exists() == false) {
+            storageDir?.mkdirs()
         }
         
-        val photoDir = File(storageDir, "photos")
+        val photoDir = File(storageDir ?: context.filesDir, "photos")
         if (!photoDir.exists()) {
             photoDir.mkdirs()
         }
@@ -63,7 +63,7 @@ class PhotoManager(private val context: Context) {
         return photoFile.delete()
     }
     
-    fun compressPhoto(photoPath: String, maxSizeKB: Int = х1024): String {
+    fun compressPhoto(photoPath: String, maxSizeKB: Int = 1024): String {
         // 这里可以实现照片压缩功能
         return photoPath
     }

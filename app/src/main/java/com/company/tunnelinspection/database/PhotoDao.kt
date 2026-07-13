@@ -15,16 +15,19 @@ interface PhotoDao {
     suspend fun updatePhoto(photo: InspectionPhoto)
     
     @Query("SELECT * FROM photos WHERE inspectionId = :inspectionId ORDER BY photoTime DESC")
-    fun getPhotosByInspection(inspectionId: Long): Flow<List<InspectionPhoto>>
+    suspend fun getPhotosByInspection(inspectionId: Long): List<InspectionPhoto>
     
     @Query("SELECT * FROM photos WHERE id = :id")
     suspend fun getPhotoById(id: Long): InspectionPhoto?
     
     @Query("SELECT * FROM photos ORDER BY photoTime DESC")
-    fun getAllPhotos(): Flow<List<InspectionPhoto>>
+    suspend fun getAllPhotos(): List<InspectionPhoto>
     
     @Query("DELETE FROM photos WHERE id = :id")
     suspend fun deletePhoto(id: Long)
+
+    @Query("DELETE FROM photos")
+    suspend fun deleteAll()
     
     @Query("DELETE FROM photos WHERE inspectionId = :inspectionId")
     suspend fun deletePhotosByInspection(inspectionId: Long)

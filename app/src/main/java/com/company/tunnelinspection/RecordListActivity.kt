@@ -7,13 +7,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.company.tunnelinspection.database.*
+import java.text.SimpleDateFormat
+import java.util.*
 
 class RecordListActivity : AppCompatActivity() {
     
@@ -44,7 +46,7 @@ class RecordListActivity : AppCompatActivity() {
     }
     
     private fun loadRecords() {
-        GlobalScope.launch(Dispatchers.IO) {
+        lifecycleScope.launch(Dispatchers.IO) {
             val records = db.inspectionDao().getAllRecords()
             withContext(Dispatchers.Main) {
                 adapter.setRecords(records)
@@ -88,10 +90,10 @@ class RecordAdapter(private val onItemClick: (InspectionRecord) -> Unit) : Recyc
         
         // 设置严重程度颜色
         when (record.abnormalSeverity) {
-            Severity.NORMAL -> holder.severityTextView.setTextColor(getColor(R.color.severity_normal))
-            Severity.MINOR -> holder.severityTextView.setTextColor(getColor(R.color.severity_minor))
-            Severity.SERIOUS -> holder.severityTextView.setTextColor(getColor(R.color.severity_serious))
-            Severity.CRITICAL -> holder.severityTextView.setTextColor(getColor(R.color.severity_critical))
+            Severity.NORMAL -> holder.severityTextView.setTextColor(holder.itemView.context.getColor(R.color.severity_normal))
+            Severity.MINOR -> holder.severityTextView.setTextColor(holder.itemView.context.getColor(R.color.severity_minor))
+            Severity.SERIOUS -> holder.severityTextView.setTextColor(holder.itemView.context.getColor(R.color.severity_serious))
+            Severity.CRITICAL -> holder.severityTextView.setTextColor(holder.itemView.context.getColor(R.color.severity_critical))
         }
         holder.severityTextView.text = record.abnormalSeverity.name
         

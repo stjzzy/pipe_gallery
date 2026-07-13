@@ -10,13 +10,11 @@ import com.google.android.gms.location.*
 
 class LocationManager(private val context: Context) {
     
-    private lateinit var fusedLocationClient: FusedLocationProviderClient
+    // 在构造函数内直接初始化，避免外部忘记调用 init() 导致 lateinit 未初始化崩溃
+    private val fusedLocationClient: FusedLocationProviderClient =
+        LocationServices.getFusedLocationProviderClient(context)
     private var locationCallback: LocationCallback? = null
-    
-    fun init() {
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
-    }
-    
+
     fun getCurrentLocation(onLocationReceived: (Location?) -> Unit) {
         if (ActivityCompat.checkSelfPermission(
                 context,
@@ -90,10 +88,10 @@ class LocationManager(private val context: Context) {
     }
     
     fun calculateDistance(location1: Location, location2: Location): Double {
-        return location1.distanceTo(location2)
+        return location1.distanceTo(location2).toDouble()
     }
     
     fun getLocationAccuracy(location: Location): Double {
-        return location.accuracy
+        return location.accuracy.toDouble()
     }
 }

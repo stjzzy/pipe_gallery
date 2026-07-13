@@ -106,6 +106,38 @@
             android:text="压缩文件"
             android:layout_marginBottom="16dp" />
 
+        <!-- 导出路径 -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="导出路径"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="16dp">
+
+            <EditText
+                android:id="@+id/exportPathEdit"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="点击右侧按钮选择导出文件夹"
+                android:focusable="false"
+                android:cursorVisible="false"
+                android:inputType="none" />
+
+            <Button
+                android:id="@+id/pickFolderButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="选择文件夹" />
+        </LinearLayout>
+
         <!-- 导出按钮 -->
         <Button
             android:id="@+id/exportButton"
@@ -148,5 +180,5 @@
             android:layout_height="150dp"
             android:layout_marginBottom="16dp" />
 
-    </Linear+layout>
+    </LinearLayout>
 </ScrollView>

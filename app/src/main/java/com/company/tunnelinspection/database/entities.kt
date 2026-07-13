@@ -66,6 +66,16 @@ data class InspectionPhoto(
     val description: String? = null        // 照片描述
 )
 
+/**
+ * 管廊分区：原写死在界面（A区..E区），现改为读库，便于后续扩展/管理。
+ */
+@Entity(tableName = "sections")
+data class Section(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,                       // 分区名称，如 "A区"
+    val sortOrder: Int = 0                  // 展示顺序
+)
+
 // 枚举类型
 enum class Severity {
     NORMAL,     // 正常

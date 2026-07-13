@@ -2,7 +2,9 @@ package com.company.tunnelinspection.utils
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.company.tunnelinspection.database.AppDatabase
 import com.company.tunnelinspection.database.Role
+import java.util.Date
 
 class UserManager(private val context: Context) {
     private val sharedPreferences: SharedPreferences = 
@@ -19,12 +21,17 @@ class UserManager(private val context: Context) {
         }
     }
     
-    fun login(username: String, password: String, role: Role): Boolean {
-        // 简单验证逻辑
-        val isValid = username == "inspector" && password == "123456"
-        
-        if (isValid) {
-            saveUserInfo(username, role)
+    /**
+     * 登录校验：改为走本地 users 表（首启由 TunnelInspectionApp 预置默认账号）。
+     * 调用方应在 IO 协程中调用（suspend），避免阻塞主线程。
+     */
+    suspend fun login(username: String, password: String, role: Role): Boolean {
+        val userDao = AppDatabase.getDatabase(context).userDao()
+        val user = userDao.getUserByUsername(username)
+        val isValid = user != null && user.password == password && user.role == role
+        if (isValid && user != null) {
+            userDao.updateLastLoginTime(user.userId, Date())
+            saveUserInfo(user.username, user.role)
             return true
         }
         return false
@@ -32,6 +39,19 @@ class UserManager(private val context: Context) {
     
     fun logout() {
         sharedPreferences.edit().clear().apply()
+    }
+
+    /**
+     * 修改当前登录用户密码：写回 users 表。调用方应在 IO 协程中调用（suspend）。
+     * 返回是否成功（用户不存在或新密码为空则失败）。
+     */
+    suspend fun changePassword(newPassword: String): Boolean {
+        val current = getCurrentUser() ?: return false
+        if (newPassword.isBlank()) return false
+        val userDao = AppDatabase.getDatabase(context).userDao()
+        val user = userDao.getUserById(current.userId) ?: return false
+        userDao.updatePassword(user.userId, newPassword)
+        return true
     }
     
     fun isLoggedIn(): Boolean {
@@ -42,6 +62,7 @@ class UserManager(private val context: Context) {
         if (!isLoggedIn()) return null
         
         return UserInfo(
+            userId = sharedPreferences.getString("username", "") ?: "",
             username = sharedPreferences.getString("username", "") ?: "",
             role = sharedPreferences.getString("role", Role.INSPECTOR.name) ?: Role.INSPECTOR.name
         )
@@ -56,6 +77,7 @@ class UserManager(private val context: Context) {
 }
 
 data class UserInfo(
+    val userId: String,
     val username: String,
     val role: String
 )

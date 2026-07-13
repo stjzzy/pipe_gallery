@@ -4,7 +4,13 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.company.tunnelinspection.utils.UserManager
+import com.company.tunnelinspection.utils.AppConfig
+import com.company.tunnelinspection.database.Role
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class LoginActivity : AppCompatActivity() {
     
@@ -20,9 +26,9 @@ class LoginActivity : AppCompatActivity() {
         passwordEdit = findViewById(R.id.passwordEdit)
         loginButton = findViewById(R.id.loginButton)
         
-        // 测试账号
-        usernameEdit.setText("inspector")
-        passwordEdit.setText("123456")
+        // 测试账号（凭据来自 AppConfig，便于集中维护）
+        usernameEdit.setText(AppConfig.DEFAULT_USERNAME)
+        passwordEdit.setText(AppConfig.DEFAULT_PASSWORD)
         
         loginButton.setOnClickListener {
             val username = usernameEdit.text.toString()
@@ -30,27 +36,27 @@ class LoginActivity : AppCompatActivity() {
             
             if (username.isEmpty() || password.isEmpty()) {
                 Toast.makeText(this, "用户名和密码不能为空", Toast.LENGTH_SHORT).show()
-                return
+                return@setOnClickListener
             }
             
-            // 这里简化了登录验证，实际应用中应该连接服务器进行验证
-            if (UserManager.getInstance(this).login(username, password, Role.INSPECTOR)) {
-                Toast.makeText(this, "登录成功", Toast.LENGTH_SHORT).show()
-                
-                // 跳转到主页面
-                val intent = Intent(this, MainActivity::class.java)
-                startActivity(intent)
-                finish()
-            } else {
-                ToastResponsent(this, "用户名或密码错误", Toast.LENGTH_SHORT).show()
+            // 走本地 users 表校验，IO 线程执行避免阻塞 UI
+            lifecycleScope.launch(Dispatchers.IO) {
+                val success = UserManager.getInstance(this@LoginActivity)
+                    .login(username, password, Role.INSPECTOR)
+                withContext(Dispatchers.Main) {
+                    if (success) {
+                        Toast.makeText(this@LoginActivity, "登录成功", Toast.LENGTH_SHORT).show()
+                        // 跳转到主页面
+                        val intent = Intent(this@LoginActivity, MainActivity::class.java)
+                        startActivity(intent)
+                        finish()
+                    } else {
+                        Toast.makeText(this@LoginActivity, "用户名或密码错误", Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
         }
         
-        // 快速登录按钮（测试）
-        findViewById<Button>(R.id.quickLoginButton).setOnClickListener {
-            val intent = Intent(this, MainActivity::class.java)
-            startActivity(intent)
-            finish()
-        }
+        // 已移除「快速登录」绕过入口：登录必须校验账号密码
     }
 }

@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">管廊巡检</string>
+
+    <!-- 一机一码离线激活 -->
+    <string name="license_activation_title">离线激活</string>
+    <string name="license_machine_code">机器码（发给开发者生成激活码）</string>
+    <string name="license_activation_code">激活码</string>
+    <string name="license_copy">复制机器码</string>
+    <string name="license_activate">立即激活</string>
+    <string name="license_copied">已复制</string>
+    <string name="license_invalid_code">激活码不正确</string>
+    <string name="license_activated_ok">激活成功</string>
+    <string name="license_tip">提示：更换设备/恢复出厂后机器码会变化，需要重新激活。</string>
+</resources>

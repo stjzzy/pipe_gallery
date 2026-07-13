@@ -11,9 +11,13 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import com.company.tunnelinspection.database.*
+import com.company.tunnelinspection.utils.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Date
 
 class InspectionActivity : AppCompatActivity() {
@@ -21,7 +25,6 @@ class InspectionActivity : AppCompatActivity() {
     private lateinit var db: AppDatabase
     private lateinit var locationManager: LocationManager
     private lateinit var photoManager: PhotoManager
-    private lateinit var inspectionViewModel: InspectionViewModel
     
     private lateinit var sectionSpinner: Spinner
     private lateinit var structureStatusEdit: EditText
@@ -40,9 +43,12 @@ class InspectionActivity : AppCompatActivity() {
     private lateinit var submitButton: Button
     private lateinit var photosListView: ListView
     
-    private val photos = mutableList<String>()
+    private val photos = mutableListOf<String>()
     private var currentLatitude = 0.0
     private var currentLongitude = 0.0
+
+    // 关联任务：从任务详情「开始巡检」进入时携带；-1 表示无关联的独立巡检
+    private var boundTaskId: Long = -1L
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,6 +58,9 @@ class InspectionActivity : AppCompatActivity() {
         db = AppDatabase.getDatabase(this)
         locationManager = LocationManager(this)
         photoManager = PhotoManager(this)
+
+        // 读取关联任务
+        boundTaskId = intent.getLongExtra("task_id", -1L)
         
         // 初始化视图
         initializeViews()
@@ -68,7 +77,20 @@ class InspectionActivity : AppCompatActivity() {
         // 加载已有照片
         loadPhotos()
     }
-    
+
+    // 拍照返回：改用 Activity Result API（替代已弃用的 startActivityForResult/onActivityResult）
+    private val cameraLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val photoPath = result.data?.getStringExtra("photo_path")
+            if (photoPath != null) {
+                photos.add(photoPath)
+                loadPhotos()
+            }
+        }
+    }
+
     private fun initializeViews() {
         sectionSpinner = findViewById(R.id.sectionSpinner)
         structureStatusEdit = findViewById(R.id.structureStatusEdit)
@@ -98,17 +120,46 @@ class InspectionActivity : AppCompatActivity() {
     }
     
     private fun setupSpinners() {
-        // 管廊分区列表（示例数据）
-        val sections = arrayOf("A区", "B区", "C区", "D区", "E区")
-        val sectionAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, sections)
-        sectionAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        sectionSpinner.adapter = sectionAdapter
-        
-        // 严重程度列表
+        // 严重程度列表（固定枚举，保持写死）
         val severityLevels = arrayOf("正常", "轻微异常", "严重异常", "紧急异常")
         val severityAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, severityLevels)
         severityAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         severitySpinner.adapter = severityAdapter
+
+        // 管廊分区改为读库（不再写死 A-E区），加载完成后顺带预选/展示关联任务横幅
+        loadSections()
+    }
+
+    private fun loadSections() {
+        lifecycleScope.launch {
+            val names = withContext(Dispatchers.IO) {
+                db.sectionDao().getAllSections().map { it.name }
+            }
+            val adapter = ArrayAdapter(
+                this@InspectionActivity,
+                android.R.layout.simple_spinner_item,
+                names
+            )
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            sectionSpinner.adapter = adapter
+
+            // 关联任务：展示横幅并把分区预选到任务所属区域
+            if (boundTaskId > 0) {
+                val task = withContext(Dispatchers.IO) { db.taskDao().getTaskById(boundTaskId) }
+                if (task != null) {
+                    findViewById<TextView>(R.id.taskBannerTextView).apply {
+                        text = "关联任务：${task.taskName}（${task.tunnelSection}）"
+                        visibility = View.VISIBLE
+                    }
+                    for (i in names.indices) {
+                        if (names[i] == task.tunnelSection) {
+                            sectionSpinner.setSelection(i)
+                            break
+                        }
+                    }
+                }
+            }
+        }
     }
     
     private fun checkLocationPermissions() {
@@ -165,11 +216,11 @@ class InspectionActivity : AppCompatActivity() {
     
     private fun startCameraActivity() {
         val intent = Intent(this, CameraActivity::class.java)
-        startActivityForResult(intent, CAMERA_ACTIVITY_REQUEST)
+        cameraLauncher.launch(intent)
     }
     
     private fun loadPhotos() {
-        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, photos)
+        val adapter = ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, photos)
         photosListView.adapter = adapter
         
         photosListView.setOnItemClickListener { _, _, position, _ ->
@@ -197,7 +248,7 @@ class InspectionActivity : AppCompatActivity() {
             }
             
             Toast.makeText(
-                this,
+                this@InspectionActivity,
                 "记录已保存为草稿",
                 Toast.LENGTH_SHORT
             ).show()
@@ -221,10 +272,15 @@ class InspectionActivity : AppCompatActivity() {
                     )
                 )
             }
+
+            // 关联任务：巡检提交即视为任务完成，回写任务状态与结束时间
+            if (boundTaskId > 0) {
+                db.taskDao().completeTask(boundTaskId, Date())
+            }
             
             Toast.makeText(
-                this,
-                "记录已提交",
+                this@InspectionActivity,
+                if (boundTaskId > 0) "记录已提交，任务已完成" else "记录已提交",
                 Toast.LENGTH_SHORT
             ).show()
             
@@ -246,6 +302,7 @@ class InspectionActivity : AppCompatActivity() {
         
         return InspectionRecord(
             userId = userId,
+            taskId = if (boundTaskId > 0) boundTaskId.toString() else null,
             inspectionTime = Date(),
             latitude = currentLatitude,
             longitude = currentLongitude,
@@ -256,26 +313,14 @@ class InspectionActivity : AppCompatActivity() {
             temperature = temperatureEdit.text.toString().toDoubleOrNull(),
             humidity = humidityEdit.text.toString().toDoubleOrNull(),
             hasGasDetection = gasDetectionCheckbox.isChecked,
-            gasType = gasDetectionCheckbox.isChecked ? gasTypeEdit.text.toString() : null,
-            gasValue = gasDetectionCheckbox.isChecked ? gasValueEdit.text.toString().toDoubleOrNull() : null,
+            gasType = if (gasDetectionCheckbox.isChecked) gasTypeEdit.text.toString() else null,
+            gasValue = if (gasDetectionCheckbox.isChecked) gasValueEdit.text.toString().toDoubleOrNull() else null,
             abnormalDescription = abnormalDescriptionEdit.text.toString(),
             abnormalSeverity = severity,
             photos = photos,
             status = status,
             note = noteEdit.text.toString()
         )
-    }
-    
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        
-        if (requestCode == CAMERA_ACTIVITY_REQUEST && resultCode == RESULT_OK) {
-            val photoPath = data?.getStringExtra("photo_path")
-            if (photoPath != null) {
-                photos.add(photoPath)
-                loadPhotos()
-            }
-        }
     }
     
     override fun onRequestPermissionsResult(
@@ -299,6 +344,5 @@ class InspectionActivity : AppCompatActivity() {
     companion object {
         private const val LOCATION_PERMISSION_REQUEST = 1001
         private const val CAMERA_PERMISSION_REQUEST = 1002
-        private const val CAMERA_ACTIVITY_REQUEST = 1003
     }
 }

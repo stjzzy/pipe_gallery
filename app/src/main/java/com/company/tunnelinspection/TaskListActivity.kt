@@ -7,9 +7,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.company.tunnelinspection.database.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.*
 
 class TaskListActivity : AppCompatActivity() {
     
@@ -25,6 +31,11 @@ class TaskListActivity : AppCompatActivity() {
         recyclerView = findViewById(R.id.taskListView)
         
         setupRecyclerView()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // 每次回到列表都刷新，保证从巡检返回后任务状态（进行中/已完成）实时更新
         loadTasks()
     }
     
@@ -40,50 +51,11 @@ class TaskListActivity : AppCompatActivity() {
     }
     
     private fun loadTasks() {
-        // 从数据库加载任务
-        adapter.setTasks(getSampleTasks())
-    }
-    
-    private fun getSampleTasks(): List<InspectionTask> {
-        return listOf(
-            InspectionTask(
-                taskName = "A区日常巡检",
-                tunnelSection = "A区",
-                assignedTo = "张三",
-                startDate = Date(),
-                inspectionType = InspectionType.DAILY,
-                priority = Priority.NORMAL,
-                status = TaskStatus.PENDING
-            ),
-            InspectionTask(
-                taskName = "B区专项检查",
-                tunnelSection = "B区",
-                assignedTo = "李四",
-                startDate = Date(),
-                inspectionType = InspectionType.SPECIAL,
-                priority = Priority.HIGH,
-                status = TaskStatus.IN_PROGRESS
-            ),
-            InspectionTask(
-                taskName = "C区定期巡检",
-                tunnelSection = "C区",
-                assignedTo = "王五",
-                startDate = Date(),
-                endDate = Date(System.currentTimeMillis() + 7 * 24 * 60 * 60 * 1000),
-                inspectionType = InspectionType.REGULAR,
-                priority = Priority.NORMAL,
-                status = TaskStatus.COMPLETED
-            ),
-            InspectionTask(
-                taskContains "D区应急巡检",
-                tunnelSection = "D区",
-                assignedTo = "赵六",
-                startDate = Date(),
-                inspectionType = InspectionType.EMERGENCY,
-                priority = Priority.URGENT,
-                status = TaskStatus.PENDING
-            )
-        )
+        // 从数据库加载真实任务（示例任务已由 TunnelInspectionApp 首启落库）
+        lifecycleScope.launch {
+            val tasks = withContext(Dispatchers.IO) { db.taskDao().getAllTasks() }
+            adapter.setTasks(tasks)
+        }
     }
 }
 
@@ -117,19 +89,19 @@ class TaskAdapter(private val onItemClick: (InspectionTask) -> Unit) : RecyclerV
         
         // 设置状态颜色
         when (task.status) {
-            TaskStatus.PENDING -> holder.statusTextView.setTextColor(getColor(R.color.status_pending))
-            TaskStatus.IN_PROGRESS -> holder.statusTextView.setTextColor(getColor(R.color.status_in_progress))
-            TaskStatus.COMPLETED -> holder.statusTextView.setTextColor(getColor(R.color.status_completed))
-            TaskStatus.OVERDUE -> holder.statusTextView.setTextColor(getColor(R.color.status_overdue))
+            TaskStatus.PENDING -> holder.statusTextView.setTextColor(holder.itemView.context.getColor(R.color.status_pending))
+            TaskStatus.IN_PROGRESS -> holder.statusTextView.setTextColor(holder.itemView.context.getColor(R.color.status_in_progress))
+            TaskStatus.COMPLETED -> holder.statusTextView.setTextColor(holder.itemView.context.getColor(R.color.status_completed))
+            TaskStatus.OVERDUE -> holder.statusTextView.setTextColor(holder.itemView.context.getColor(R.color.status_overdue))
         }
         holder.statusTextView.text = task.status.name
         
         // 设置优先级颜色
         when (task.priority) {
-            Priority.LOW -> holder.priorityTextView.setTextColor(getColor(R.color.text_secondary))
-            Priority.NORMAL -> holder.priorityTextView.setTextColor(getColor(R.color.primary))
-            Priority.HIGH -> holder.priorityTextView.setTextColor(getColor(R.color.warning))
-            Priority.URGENT -> holder.priorityTextView.setTextColor(getColor(R.color.error))
+            Priority.LOW -> holder.priorityTextView.setTextColor(holder.itemView.context.getColor(R.color.text_secondary))
+            Priority.NORMAL -> holder.priorityTextView.setTextColor(holder.itemView.context.getColor(R.color.primary))
+            Priority.HIGH -> holder.priorityTextView.setTextColor(holder.itemView.context.getColor(R.color.warning))
+            Priority.URGENT -> holder.priorityTextView.setTextColor(holder.itemView.context.getColor(R.color.error))
         }
         holder.priorityTextView.text = task.priority.name
         

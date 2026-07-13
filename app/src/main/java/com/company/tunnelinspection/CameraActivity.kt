@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Button
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -13,7 +14,6 @@ import androidx.core.content.FileProvider
 import androidx.camera.core.*
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
-import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -106,15 +106,15 @@ class CameraActivity : AppCompatActivity() {
             ContextCompat.getMainExecutor(this),
             object : ImageCapture.OnImageSavedCallback {
                 override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
-                    photoFile = photoFile
-                    savePhotoToDatabase(photoFile)
-                    
+                    // 照片文件已落盘。注意：此处不入库——拍照时巡检记录尚未创建，
+                    // 没有可关联的 inspectionId。照片会随巡检「保存草稿/提交」时由
+                    // InspectionActivity 统一写入 InspectionPhoto 表并关联记录。
                     val resultIntent = Intent()
                     resultIntent.putExtra("photo_path", photoFile.absolutePath)
                     setResult(RESULT_OK, resultIntent)
                     
                     Toast.makeText(
-                        this,
+                        this@CameraActivity,
                         "照片已保存",
                         Toast.LENGTH_SHORT
                     ).show()
@@ -124,7 +124,7 @@ class CameraActivity : AppCompatActivity() {
                 
                 override fun onError(exception: ImageCaptureException) {
                     Toast.makeText(
-                        this,
+                        this@CameraActivity,
                         "拍照失败: ${exception.message}",
                         Toast.LENGTH_SHORT
                     ).show()
@@ -141,11 +141,6 @@ class CameraActivity : AppCompatActivity() {
         }
         
         return mediaDir
-    }
-    
-    private fun savePhotoToDatabase(photoFile: File) {
-        // 这里可以添加照片信息到数据库的逻辑
-        // 暂时只是保存文件
     }
     
     override fun onRequestPermissionsResult(

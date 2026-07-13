@@ -1,1 +1,18 @@
-rootProject.name = "TunnelInspectionApp"
+pluginManagement {
+    repositories {
+        google()        // 必须优先
+        mavenCentral()  // 必须优先
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()        // 必须优先
+        mavenCentral()
+        maven { url 'https://jitpack.io' }
+    }
+}
+
+rootProject.name = "PipeGalleryInspection"
+include(":app")
